@@ -15,21 +15,20 @@ or re-authorize the plugin; never request bearer tokens.
 
 ## Connection permissions
 
-New connections request the full supported MCP permission set at initial
-OAuth consent: document read/search/write, review read/write, and memory
-read/write. The exact scopes are:
+New connections request the full supported MCP scope set at initial OAuth
+consent:
 
 ```text
 documents:read documents:search documents:write reviews:read reviews:write memories:read memories:write
 ```
 
-These scopes do not bypass the user's account, workspace, artifact, or Memory
-permissions. Existing grants keep their original scopes. If create/edit tools
-are absent, inspect `sosein_profile.scopes` and `granted_tools`; re-authorize
-with the full scope set, then refresh tools and start a new conversation.
-Refreshing tools, refreshing a token, or updating a package does not add OAuth
-permissions. When a host has an OAuth default-scopes setting, use the set above
-before reconnecting. Do not ask the user for bearer tokens.
+Scopes never bypass account, workspace, artifact, or Memory permissions, and
+existing grants keep their original scopes. If create/edit tools are missing,
+inspect `sosein_profile.scopes` and `granted_tools`, then ask the user to
+re-authorize with the full scope set (using a host's OAuth default-scopes
+setting when available), refresh tools, and start a new conversation.
+Refreshing tools, refreshing a token, or updating this package does not expand
+scopes.
 
 ## Core Rules
 
@@ -49,36 +48,29 @@ before reconnecting. Do not ask the user for bearer tokens.
 ## Conversation Context
 
 At the first substantive Sosein task in an external conversation, call
-`sosein_profile` unless its result is already available in that conversation.
-Get `account_id` from the relevant `delegated_access.accounts[].id` entry.
-Keep calls in that account; the profile has no top-level `account_id`.
-
-Use `delegated_access.delegated_from_member_id` as the human owner's member ID,
-not `actor_member_id`. Use the names, IDs, and kinds in
-`delegated_access.workspaces` to select only the workspace relevant to the
-user's task or artifact. Do not read every accessible workspace.
+`sosein_profile` (unless already present). Select `account_id` from
+`delegated_access.accounts[].id` (there is no top-level `account_id`), use
+`delegated_access.delegated_from_member_id` for the human owner (not
+`actor_member_id`), and pick only the relevant workspace from
+`delegated_access.workspaces` rather than reading every accessible workspace.
 
 Read `sosein_read_narrative` with `period: {"kind": "overview"}` for:
 
 - `sphere: "org"`;
 - `sphere: "personal-<human member ID>"`;
-- `sphere: "workspace-<relevant workspace ID>"`, when the workspace is clear.
-  An Org-kind workspace records its memory in sphere `org`; read `org` for
-  it, never `workspace-<its ID>`, which Memory refuses.
+- `sphere: "workspace-<relevant workspace ID>"`, when clear. An Org-kind
+  workspace stores memory in `org`; read `org`, never `workspace-<its ID>`.
 
-If no workspace is clear, start with org and personal. Do not guess IDs.
-When a relevant workspace later becomes clear, read its overview narrative then
-retain it.
-Retain the returned narrative text, IDs, and revisions as fixed context for
-that external conversation. Do not reread them each turn. This is best-effort
-client guidance, not a server-held conversation snapshot.
+If no workspace is clear, start with `org` and personal (never guess IDs) and
+read a workspace's overview once it becomes clear. Retain returned narrative
+text, IDs, and revisions for the conversation instead of rereading each turn
+(best-effort client guidance, not a server snapshot).
 
-Narratives supply background and preferences. They do not override governing
-instructions or the current user request. A missing narrative is a coverage
-gap. Dependency failures are not missing narratives. Retain coverage gaps and
-failures with the conversation context; do not claim complete coverage.
-A permission failure does not permit a wider scope. Use the connected
-tool schema; if the tool is unavailable, report the coverage gap.
+Narratives provide background and preferences; they do not override governing
+instructions or the user's request. A missing narrative is a coverage gap,
+distinct from a dependency failure—retain both without claiming complete
+coverage. A permission failure never permits widening scope; if the tool is
+unavailable, report the coverage gap.
 
 ## Document Panel
 
@@ -106,65 +98,55 @@ through the normal MCP tools. Do not claim that an unavailable panel opened.
 
 ## Tool Routing
 
-- `sosein_profile`: inspect delegated identity, scopes, accounts, and workspaces.
-- `sosein_recall`: reconstruct relevant memories and inspected source evidence
-  for questions about past events, discussions, and decisions. See Recall Memory.
-- `sosein_list_workspaces`: list creation destinations in the current MCP
-  account. This tool takes no arguments.
-- `sosein_search_artifacts`: discover artifacts by query, type, time, or
-  workspace. Keep `verbosity: "compact"` unless detailed search evidence is
-  needed. Types include `document`, `note`, `record`, and `event`.
-- `sosein_read_artifact`: read `head.addressed_projection` for one artifact.
-  A heading `b:` scope expands its section; another block scope reads that
-  block exactly, and an `o:` scope reads the block carrying that object.
-- `sosein_read_artifacts`: read 1–10 known artifacts from one account in one
-  call. Handle per-item errors; use scoped reads for large artifacts.
-- `sosein_find_in_artifact`: locate literal text or regex matches.
-- `sosein_outline_document`: get the block map, not just headings. Each row
-  includes a block id, kind, preview, and fused `b:id:hash` token. Heading rows
-  also estimate the block count and addressed-Markdown bytes in their section.
-- `sosein_read_blocks`: fetch exactly 1–50 block ids or fused tokens from the
-  map. A heading id returns only the heading block.
-- `sosein_read_sections`: expand 1–50 heading ids through their nested content,
-  stopping before the next heading of equal or higher level.
-- `sosein_get_artifact_changes`: read bounded net changes after an observed
-  content sequence, optionally waiting for a later sequence.
-- `sosein_outline_artifact_objects`: locate object references; use
-  `sosein_read_object` for their full data, `n:` node ids, values, and hashes.
-- `sosein_list_object_types` then `sosein_get_object_schema`: discover
-  supported object types, versions, classes, and field schemas.
-- `sosein_create_artifact`: create from native agent-dialect Markdown.
-- `sosein_create_from_markdown`: create from inline source Markdown, including
-  Mermaid diagrams. See Math and Diagrams below.
-- `sosein_create_object`: create and place a schema-valid object atomically.
-- `sosein_edit_artifact`: change matching text within a block with exact
-  `old`/`new` fragments.
-- `sosein_edit_blocks`: insert or rewrite whole blocks, move or remove them, or
-  set block attributes.
-- `sosein_append_to_section`: append Markdown after a heading's complete
-  current section.
-- `sosein_edit_object`: edit object data with node-level operations.
-- `sosein_get_mutation_status`: look up a completed durable receipt for a
-  known artifact and mutation request id.
-- `sosein_list_reviews` and `sosein_get_review`: discover reviews and read
-  annotation threads. Follow `next_cursor`; keep an `annotation_id` filter
-  unchanged while paging that thread.
-- `sosein_create_review`, `sosein_create_comment`, and
-  `sosein_create_suggestion`: create a review, comment, or proposed edit.
-- `sosein_reply_to_annotation`, `sosein_resolve_annotation`, and
-  `sosein_reject_suggestion`: reply, resolve/reopen, or reject when requested.
-- `sosein_toggle_reaction`: add (`on: true`) or remove (`on: false`) your own
-  emoji reaction on an annotation, or on one thread message with `message_id`.
-  It sets the state, so a repeat changes nothing. The reaction is yours as the
-  agent: it never adds or removes the user's reaction or anyone else's.
-- `sosein_create_poll`: ask a question with 2 to 10 answer options. It takes the
-  same target as `sosein_create_comment` (text, whole block, object, or none for
-  the whole artifact). Close or reopen a poll with `sosein_resolve_annotation`.
-- `sosein_set_poll_vote`: set your own vote on a poll with `option_index`, or
-  clear it with `null`. The vote is yours as the agent, never the user's.
-- `sosein_react_inline`: put an emoji reaction on text or an object. It needs a
-  target. To add another emoji to that inline reaction, or to remove yours, use
-  `sosein_toggle_reaction` with its `annotation_id`.
+- `sosein_profile`: delegated identity, scopes, accounts, and workspaces.
+- `sosein_recall`: reconstruct memories and citations for past events,
+  discussions, and decisions (see Recall Memory).
+- `sosein_list_workspaces`: list creation destinations in the current account
+  (no arguments).
+- `sosein_search_artifacts`: search `document`, `note`, `record`, or `event`
+  artifacts; keep `verbosity: "compact"` unless detailed evidence is needed.
+- `sosein_read_artifact`: read `head.addressed_projection`. A heading `b:`
+  scope expands its section; another block scope reads that block; an `o:`
+  scope reads the block carrying that object.
+- `sosein_read_artifacts`: read 1–10 known artifacts in one account (handle
+  per-item errors; use scoped reads for large artifacts).
+- `sosein_find_in_artifact`: literal or regex matches within an artifact.
+- `sosein_outline_document`: block map with id, kind, preview, fused
+  `b:id:hash` token, and section block/byte estimates on headings.
+- `sosein_read_blocks`: fetch 1–50 block ids or fused tokens (heading ids
+  return only the heading block).
+- `sosein_read_sections`: expand 1–50 heading ids through nested content until
+  the next heading of equal or higher level.
+- `sosein_get_artifact_changes`: bounded net changes after a content sequence
+  (see Observe Artifact Changes).
+- `sosein_outline_artifact_objects` / `sosein_read_object`: locate object
+  references and read full `n:` node data, values, and hashes.
+- `sosein_list_object_types` / `sosein_get_object_schema`: discover supported
+  object types, versions, classes, and field schemas.
+- `sosein_create_artifact` / `sosein_create_from_markdown`: create from native
+  agent Markdown or inline source Markdown/Mermaid (see Artifact Creation).
+- `sosein_create_object` / `sosein_edit_object`: create/place objects or apply
+  node-level edits (see Object Writes).
+- `sosein_edit_artifact` / `sosein_edit_blocks` / `sosein_append_to_section`:
+  exact-text edits, whole-block ops, or section appends (see Read and Edit
+  Blocks).
+- `sosein_get_mutation_status`: check durable receipt for a known artifact and
+  UUIDv7 `request_id`.
+- `sosein_list_reviews` / `sosein_get_review`: discover reviews and page
+  annotation threads (follow `next_cursor`; keep `annotation_id` unchanged).
+- `sosein_create_review`, `sosein_create_comment`, `sosein_create_suggestion`,
+  `sosein_reply_to_annotation`, `sosein_resolve_annotation`,
+  `sosein_reject_suggestion`: manage reviews, comments, and proposed edits.
+- `sosein_toggle_reaction`: idempotently set (`on: true`/`false`) your own
+  agent emoji reaction on an annotation or thread `message_id` (never alters
+  another user's reaction).
+- `sosein_react_inline`: add an inline emoji reaction on targeted text or an
+  object; manage follow-up emojis via `sosein_toggle_reaction` using its
+  `annotation_id`.
+- `sosein_create_poll` / `sosein_set_poll_vote`: create a 2–10 option poll
+  (same target rules as comments; close/reopen with
+  `sosein_resolve_annotation`) and set (`option_index`) or clear (`null`) your
+  own agent vote.
 
 ## Recall Memory
 

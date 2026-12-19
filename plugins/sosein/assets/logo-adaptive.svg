@@ -1,0 +1,17 @@
+<svg width="640" height="640" viewBox="-64 -64 428 428" fill="none" xmlns="http://www.w3.org/2000/svg">
+<!-- Antigravity reads one logo for both themes (no logoDark), so this file
+     switches its own colours with the theme while keeping logo.svg's padding. -->
+<style>
+.on{fill:#111111}.off{stroke:#C9C9C3}
+@media (prefers-color-scheme: dark){.on{fill:#F4F4F0}.off{stroke:#4A4A4E}}
+</style>
+<circle class="off" cx="50" cy="50" r="39.5" stroke-width="7"/>
+<circle class="on" cx="50" cy="150" r="43"/>
+<circle class="on" cx="50" cy="250" r="43"/>
+<circle class="on" cx="150" cy="50" r="43"/>
+<circle class="on" cx="150" cy="150" r="43"/>
+<circle class="off" cx="150" cy="250" r="39.5" stroke-width="7"/>
+<circle class="on" cx="250" cy="50" r="43"/>
+<circle class="on" cx="250" cy="150" r="43"/>
+<circle class="off" cx="250" cy="250" r="39.5" stroke-width="7"/>
+</svg>

@@ -20,10 +20,14 @@ jobs:
           python3 -m json.tool .claude-plugin/marketplace.json >/dev/null
           python3 -m json.tool plugins/sosein/.codex-plugin/plugin.json >/dev/null
           python3 -m json.tool plugins/sosein/.claude-plugin/plugin.json >/dev/null
+          python3 -m json.tool plugins/sosein/.antigravity-plugin/plugin.json >/dev/null
           python3 -m json.tool plugins/sosein/.mcp.json >/dev/null
+          python3 -m json.tool plugins/sosein/mcp_config.json >/dev/null
           python3 -m json.tool plugins/sosein-staging/.codex-plugin/plugin.json >/dev/null
           python3 -m json.tool plugins/sosein-staging/.claude-plugin/plugin.json >/dev/null
+          python3 -m json.tool plugins/sosein-staging/.antigravity-plugin/plugin.json >/dev/null
           python3 -m json.tool plugins/sosein-staging/.mcp.json >/dev/null
+          python3 -m json.tool plugins/sosein-staging/mcp_config.json >/dev/null
       - name: Check marketplace and plugin identity
         run: |
           python3 - <<'PY'
@@ -35,8 +39,10 @@ jobs:
           claude_market = json.loads((root / ".claude-plugin/marketplace.json").read_text())
           codex_plugin = json.loads((root / "plugins/sosein/.codex-plugin/plugin.json").read_text())
           claude_plugin = json.loads((root / "plugins/sosein/.claude-plugin/plugin.json").read_text())
+          agy_plugin = json.loads((root / "plugins/sosein/.antigravity-plugin/plugin.json").read_text())
           codex_staging_plugin = json.loads((root / "plugins/sosein-staging/.codex-plugin/plugin.json").read_text())
           claude_staging_plugin = json.loads((root / "plugins/sosein-staging/.claude-plugin/plugin.json").read_text())
+          agy_staging_plugin = json.loads((root / "plugins/sosein-staging/.antigravity-plugin/plugin.json").read_text())
 
           assert codex_market["name"] == "sosein"
           assert claude_market["name"] == "sosein"
@@ -44,9 +50,30 @@ jobs:
           assert [entry["name"] for entry in claude_market["plugins"]] == ["sosein", "sosein-staging"]
           assert codex_plugin["name"] == "sosein"
           assert claude_plugin["name"] == "sosein"
+          assert agy_plugin["name"] == "sosein"
           assert codex_staging_plugin["name"] == "sosein-staging"
           assert claude_staging_plugin["name"] == "sosein-staging"
-          assert codex_plugin["version"] == claude_plugin["version"]
-          assert codex_staging_plugin["version"] == claude_staging_plugin["version"]
-          assert codex_plugin["version"] == codex_staging_plugin["version"]
+          assert agy_staging_plugin["name"] == "sosein-staging"
+
+          versions = {
+              codex_plugin["version"],
+              claude_plugin["version"],
+              agy_plugin["version"],
+              codex_staging_plugin["version"],
+              claude_staging_plugin["version"],
+              agy_staging_plugin["version"],
+          }
+          assert len(versions) == 1, f"Mismatched plugin versions: {versions}"
+
+          for slug, manifest in [("sosein", agy_plugin), ("sosein-staging", agy_staging_plugin)]:
+              plugin_dir = root / "plugins" / slug
+              assert (plugin_dir / manifest["logo"]).is_file(), f"Missing logo for {slug}"
+              prompts = manifest.get("suggestedPrompts", [])
+              assert 1 <= len(prompts) <= 3, f"Expected 1-3 suggestedPrompts for {slug}"
+              dot_mcp = json.loads((plugin_dir / ".mcp.json").read_text())
+              agy_mcp = json.loads((plugin_dir / "mcp_config.json").read_text())
+              assert agy_mcp["mcpServers"]["mcp"]["url"] == dot_mcp["mcpServers"][slug]["url"]
+              skill_text = (plugin_dir / "skills" / slug / "SKILL.md").read_text()
+              skill_body = skill_text.split("---\n", 2)[2]
+              assert len(skill_body.encode("utf-8")) <= 24000, f"SKILL.md body exceeds Antigravity 24000-byte limit for {slug}"
           PY

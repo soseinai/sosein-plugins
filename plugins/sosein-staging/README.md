@@ -1,6 +1,6 @@
 # Sosein Staging Plugin
 
-This package connects your agent (Codex or Claude Code) to Sosein Staging.
+This package connects your agent (Codex, Claude Code, or Antigravity) to Sosein Staging.
 
 ```text
 https://app.staging.sosein.ai/mcp
