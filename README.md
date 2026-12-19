@@ -1,7 +1,7 @@
 # Sosein Plugins
 
-Official plugins for connecting Codex and Claude Code to Sosein production and
-staging environments.
+Official plugins for connecting Codex, Claude Code, and Google Antigravity to
+Sosein production and staging environments.
 
 The `sosein` plugin connects agents to the production Sosein MCP server. It
 supports OAuth sign-in and lets an agent recall memories and search, read,
@@ -55,6 +55,26 @@ To update later:
 claude plugin marketplace update sosein
 claude plugin update sosein@sosein
 ```
+
+## Install in Google Antigravity
+
+Install from the Antigravity CLI using this repository (or from the Antigravity
+Marketplace once published):
+
+```sh
+agy plugin install https://github.com/soseinai/sosein-plugins/tree/main/plugins/sosein
+```
+
+Install the staging plugin when you explicitly want to work with non-production
+Sosein data:
+
+```sh
+agy plugin install https://github.com/soseinai/sosein-plugins/tree/main/plugins/sosein-staging
+```
+
+Sosein will prompt you to sign in via OAuth when the MCP connection is first
+used. Both local Antigravity surfaces (CIMD / PKCE) and Antigravity Remote
+Agents (RFC 7591 DCR / PKCE) are supported without manual client configuration.
 
 ## OAuth capabilities
 
@@ -134,7 +154,8 @@ When the server changes, compare the Harness catalog in
 `strands/harness/crates/sosein-harness-core/src/catalog/{mod,definitions}.rs`
 with both plugins' skills and README tables. Cloud's MCP endpoint delegates tool
 discovery to Harness. Keep the two workflows identical except for
-environment routing. Update both Codex and Claude package versions together.
+environment routing. Update Codex, Claude, and Antigravity package versions
+together.
 
 ## Repository contents
 
@@ -143,4 +164,5 @@ staging plugin is intended only for explicit testing and non-production work.
 Internal engineering plugins are not distributed here.
 
 Sosein is proprietary software. The plugin package is published here for use
-with Codex and Claude Code; no additional license is granted beyond that use.
+with Codex, Claude Code, and Google Antigravity; no additional license is
+granted beyond that use.

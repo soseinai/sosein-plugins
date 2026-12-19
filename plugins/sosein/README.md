@@ -1,6 +1,6 @@
 # Sosein Plugin
 
-This package connects your agent (Codex or Claude Code) to production Sosein.
+This package connects your agent (Codex, Claude Code, or Antigravity) to production Sosein.
 
 ```text
 https://app.sosein.ai/mcp

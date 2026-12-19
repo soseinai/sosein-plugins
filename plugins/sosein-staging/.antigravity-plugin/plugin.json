@@ -1,0 +1,29 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "sosein-staging",
+  "displayName": "Sosein Staging",
+  "version": "0.1.25",
+  "description": "Recall cited memories and search, read, create, edit, and review Sosein Staging documents, notes, and records through OAuth-backed MCP.",
+  "logo": "assets/logo-adaptive.svg",
+  "suggestedPrompts": [
+    "Recall recent Sosein staging discussions and decisions",
+    "Search Sosein staging artifacts",
+    "Draft a new Sosein staging document or note"
+  ],
+  "author": {
+    "name": "Sosein",
+    "url": "https://sosein.ai"
+  },
+  "homepage": "https://sosein.ai",
+  "repository": "https://github.com/soseinai/sosein-plugins",
+  "license": "Proprietary",
+  "keywords": [
+    "sosein",
+    "documents",
+    "artifacts",
+    "notes",
+    "memory",
+    "collaboration",
+    "mcp"
+  ]
+}

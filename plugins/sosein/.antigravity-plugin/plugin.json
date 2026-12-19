@@ -1,0 +1,29 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "sosein",
+  "displayName": "Sosein",
+  "version": "0.1.25",
+  "description": "Recall cited memories and search, read, create, edit, and review Sosein documents, notes, and records through OAuth-backed MCP.",
+  "logo": "assets/logo-adaptive.svg",
+  "suggestedPrompts": [
+    "Recall recent Sosein discussions and decisions",
+    "Search my Sosein artifacts",
+    "Draft a new Sosein document or note"
+  ],
+  "author": {
+    "name": "Sosein",
+    "url": "https://sosein.ai"
+  },
+  "homepage": "https://sosein.ai",
+  "repository": "https://github.com/soseinai/sosein-plugins",
+  "license": "Proprietary",
+  "keywords": [
+    "sosein",
+    "documents",
+    "artifacts",
+    "notes",
+    "memory",
+    "collaboration",
+    "mcp"
+  ]
+}
